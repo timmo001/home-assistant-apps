@@ -5,8 +5,11 @@ extends: default
 # .mise holds the locks mise generates.
 ignore: |
   .mise/
-  triage/
+  kestrel/
   opencode/
+  opencode_manager/
+  triage/
+  upkeep/
 
 rules:
   document-start:
