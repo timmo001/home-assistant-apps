@@ -1,49 +1,29 @@
-Workers need this release: it raises the protocol to 10, so the server refuses older workers until they update.
-
 ## Jobs
 
-- New `wiki-survey` job. An agent reads one repository whole (its README, `AGENTS.md`, docs, manifests, CI, code with its docstrings, commits, merged pull requests and open issues). It writes the repository's page and topic pages under it, plus a page for each library, platform, spec, tool or device it uses, linked to the source's official docs. Anything it can't find becomes a `> [!TODO]` gap. It runs only on request, never on a schedule, as a survey is a long agent session. Repositories opt in by being tracked for it.
-- A survey takes instructions as a head start, such as what changed or where to begin, through `upkeep run wiki-survey --repo owner/name --instructions "..."` or the `run` operation. It still reads the whole repository around them.
-- A survey whose agent stops early (such as a dropped connection to OpenCode) or leaves the notes' checks failing is sent back to the same session with the failure to finish, while its time lasts, rather than losing the pages it wrote.
-- The `wiki` job checks out the tracked repositories its entries name, up to four, beside the notes. Its agent checks each entry against the code and fills the gaps near it. An entry's instructions give it a head start.
-- The `wiki` job files findings about a repository's own code into that repository's page, and fills a `[!TODO]` gap when an entry answers it.
-- A change can run a script first, in a clean checkout of each repository, pushing what it changed once the checks pass; an agent takes over only where it fails. A scripted change keeps its prompt's whole first line as the commit subject.
-- Every agent job keeps its session on its run, and a run left for you resumes when you answer it in the Inbox.
-- Agents offer a change job for work they find beside their task.
-- Shepherd fixes rebase GitHub stacks and stop rather than merge a stack into one.
+- **Shepherd fixes a stack in one run.** A pull request in a stack now brings every other pull request Shepherd looks after in that stack into the same fix, bottom first, with everything waiting on each. One agent sees the whole stack, fixes each thing on the layer its code is on and carries it up with `gh stack rebase --upstack`. Upkeep checks every layer holds the one below, decides the stack once by its strictest row, and pushes it with `gh stack push` or holds it whole. No other fix runs on a stack while one is under way, so layers can't fall out of step. A stack that isn't a GitHub stack, or is on a fork, is fixed one pull request at a time in the same run.
+- **One report and one approval per stack.** A stack's fix is one Inbox message with a line for each layer and each layer's own commits in the diff. Approving pushes every changed layer in one atomic push, each leased on the commit the fix started from, so a layer that moved on GitHub since stops all of it rather than being overwritten.
+- **Shepherd's agent knows its stack.** Even fixing one pull request, the agent is told every pull request in its stack and which layer it's on, and keeps each fix to its own layer.
+- **The bottom of a stack is rebased, not merged.** The bottom pull request of a GitHub stack, merging into the default branch, is now brought up to date through `gh stack rebase` like the rest, rather than taking a merge commit that would keep the stack from merging.
+- **Shepherd fixes can run on a set model.** The worker's new `shepherd.agent` setting sets the model and variant every fix runs on, a copy of your session too. Without it, a copy keeps its own model and a fix with no session takes the first of `heal.agents`.
+- **Reading the wiki is part of every agent's work.** Every Upkeep agent is told to read the wiki's pages on the repository and what the work touches before changing anything, and to search it before any research.
+- **Wiki filing in batches.** Wiki entries are filed a prompt-sized batch at a time, entries sent together are filed in one run, and a filing that never ran is failed rather than left. Wiki surveys have a lane of their own and land onto other wiki pushes.
+- **Several runs per lane.** A lane can run several runs at once without doubling up, and two runs of a job for one repository count as the same work.
+- **Pausing a job asks why**, with User request given from the CLI.
+- **Merged pull request notifications** are kept on GitHub, marked read rather than done.
 
 ## Dashboard
 
-- The Wiki is a knowledge base of each repository and everything it's built on:
-  - Home has a card for each repository with its lede, what it uses and its gap count, then the sources by kind and the latest filings.
-  - A repository's page shows its links (GitHub, its page in Upkeep, its docs), its topic pages, and what it uses as cards by kind, each going to that source's page.
-  - A source's page lists the repositories that use it.
-  - Topic pages sit under their repository or source in the side view, and the open page's headings sit under it.
-  - Gaps lists every `> [!TODO]` still open, page by page. Gaps draw as boxes in a page.
-  - Search lists the pages it names as you type, then the pages whose text mentions it; `/` goes to it.
-  - A tracked repository's page in Upkeep has a Wiki button to its wiki page.
-- The wiki's Markdown reads `[[links]]`, frontmatter links and tags. A link without a label reads as its page's title, in pages and in summary lines.
-- A change run's page shows its session and where to resume it.
-- The command menu keeps page order, without recent picks.
-- The runs table keeps its rows while their data is the same, and the scrollbar keeps its room, so pages don't shift as tables load.
-- A failure isn't shown as needing you while a heal works on it.
+- **Shepherd shows stacks.** A new Stacks section shows each stack bottom first, with each layer's state and what waits on it. The pull request table says where each one sits in its stack, each pull request's page links the rest of its stack, and a stack's held fix is one item under Waiting on you with a line for each layer.
+- **Review queue.** Pull requests are held out of the review queue until their parent merges, and others' pull requests Shepherd looks after stay in it.
+- **Attention** leaves out repositories tracked only for the wiki.
+- **Needs you** permission threads lead with the session link, and a session whose worktree is gone opens in the nearest folder still there.
 
 ## Server
 
-- Wiki entries keep their instructions (a new `instructions` column), and a new `wiki-survey` command queues a survey of one repository with its instructions.
-- Each wiki page's frontmatter links and tags are indexed with it.
-
-## CLI
-
-- `upkeep run` takes `--instructions` for `wiki-survey` with `--repo`.
-- The `wiki_add` operation takes `instructions`, and `run` takes `instructions` for `wiki-survey`. `wiki_search`, `wiki_page` and `wiki_add` describe repository pages and topic pages.
-- `upkeep open` opens a session another machine has on that machine, through Herdr's list, and says why when it can't.
-- Needs you threads point at the machine a waiting session runs on.
+- Shepherd keeps a fix for each pull request a run takes, keyed by run and pull request, with its place in the stack. The worker protocol is now 11, so workers older than this release are refused until they update.
 
 ## Internals
 
-- `upkeep-git` builds on Bun's own runtime and release, so it runs beyond Arch.
-- The app image's build copies the skills the worker bundles.
-- Dependency updates: marked-gfm-heading-id 4.1.5, OpenTUI, the fontsource packages, `@timmo001/effect-triage` 0.29.0, and `@timmo001/docs-kit` and the Groundwork packages 0.60.0. Plannotator v0.29.24 and v0.29.26 marked reviewed.
+- Dependency updates: OpenCode 2, OpenTUI, oxlint, wrangler, groundwork and docs-kit 0.64.0, `@plannotator/sem-jiff`, jsonata, marked, minimatch, cronstrue, svgpath, `@effect/tsgo` and `jdx/mise-action`.
 
-**Full Changelog**: https://github.com/timmo001/upkeep/compare/0.74.0...0.75.0
+**Full Changelog**: https://github.com/timmo001/upkeep/compare/0.75.0...0.76.0
