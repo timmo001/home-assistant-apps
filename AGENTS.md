@@ -16,7 +16,7 @@
   Prettier and markdownlint-cli2. There is no package.json.
 - Prettier formats Markdown, YAML and JSON, skipping `.mise/`, `AGENTS.md` and
   the app folders.
-- `hk.pkl` runs the shared lints (markdownlint, yamllint, actionlint and
+- `hk.pkl` runs the shared lints (markdownlint, yamllint, jactionlint and
   ShellCheck) on pre-push, from
   [timmo001/workflows](https://github.com/timmo001/workflows).
 
@@ -24,7 +24,7 @@
 
 - Run `mise run check` before committing. `mise run format` writes Prettier's
   fixes.
-- CI runs actionlint and yamllint in
+- CI runs jactionlint and yamllint in
   [`.github/workflows/lint.yml`](.github/workflows/lint.yml).
 - Leave the app folders alone when linting or formatting. Their own repositories
   check them.
