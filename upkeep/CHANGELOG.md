@@ -1,26 +1,22 @@
 ## Android
 
-- Added the Upkeep Android app (`dev.timmo.upkeep`) on Groundwork's Android shell (`0.5.0`), published as a signed APK on GitHub Releases and in the F-Droid repository (`https://android.timmo.dev/repo`).
-- Scans a one-time QR pairing code from Settings (or takes a server address manually), redeems it for a phone-named admin token, and keeps reverse-proxy sign-in pages (password manager, OTP autofill and passkeys) inside the app.
-- Shows Web Push alerts for Needs you items, coordinator tasks turning `needs-you`, permission prompts, blocked workers and Plannotator Inbox questions, with in-place Allow/Always/Reject buttons, single-choice question buttons and inline replies from the lock screen.
-- Shows Android Live Updates for working coordinator tasks and running worker sessions, clearing them automatically when work ends. Tapping any notification opens the task, worker session or Inbox thread it is about.
-
-## Server
-
-- Added `--public-url` / `UPKEEP_PUBLIC_URL` (and `public_url` in the Home Assistant app) so pairing codes embed the server's public address.
-- Added one-time pairing codes (`POST /api/pairing/code`, `POST /api/pairing/redeem`) that issue individual phone-named admin tokens listed and revocable alongside existing admin tokens.
-- Added Web Push persistence and VAPID delivery (`/push/vapid-key`, `/push/subscriptions`, migration `0095_push`) with automatic 404/410 cleanup and subscription removal when a token is revoked.
-- Added the server push notifier (`PushNotifier`) for urgent alerts and Live Updates, plus `POST /api/inbox/pairings/:id/quick-answer` for answering Plannotator Inbox questions in place.
+- Updated Groundwork's Android shell to `0.5.2`: pick several attachments at once, of mixed file types, and side and bottom sheets sit clear of the status bar and navigation bar.
+- Reordered the launcher shortcuts so the daily pages come first: Chat, Attention, Capture, Activity, then Jobs and Releases.
 
 ## Dashboard
 
-- Expanded the Settings dialog with Notifications (push toggle for both the Android app and installed PWA) and Phone & tokens (one-time QR pairing code, admin token list with per-token revoke, and Android server address switcher).
-- Added `?session=<id>&machine=<name>` deep-link routing so notification taps open the exact worker or coordinator session.
-- Added Web Push handling to the PWA service worker.
+- Moved New session, Issues, Catch up and Settings into the chat header's ⋮ menu, which now sits just before the side panel toggle at every width. The menu lists New session, Issues, Catch up and Settings, then the session actions that don't fit the header, then Archive session last. Issues, Catch up and Settings are gone from the side panel's Upkeep block, and the duplicate Issues button is gone from the chat header. Links (n) is now a ⋮ item too, shown when links are open.
+- Gave phone headers room: the top bar shows only the logo, and the chat header keeps to the session picker, its details, +, ⋮ and the panel toggle, without the machine and project chips.
+- Send now sends straight away. Hold it, or right-click it, for Steer and Queue. Compact moved to the session's details.
+- Pressing Enter while a message is still sending no longer does nothing: every Enter or Send empties the box at once and messages go out in the order they were sent. If one fails, it and anything queued after it go back into the box in order.
+- Typing in the composer does much less work per key: the box sizes itself in CSS, the chat redraws only when Send gains or loses something to send, and the draft saves after a short pause (and when the page closes). Attachments are kept as files rather than text, and drafts saved the old way still restore.
+- Settings now closes from its backdrop after an instant-save setting changes.
+- Drawers and sheets close from a tap on the scrim, and open and close about three times faster on phones: Groundwork's hidden loading rings and scrollbar-edge animations no longer run all the time.
+- The dashboard draws under a phone's status bar and camera cutout (`viewport-fit=cover`).
 
 ## Internals
 
-- Updated Groundwork packages (`@timmo001/groundwork-*` and `@timmo001/docs-kit`) from `0.75.0` to `0.79.0`.
-- Added `sync.json` for Groundwork's `android-shell` and the Android CI and release workflow.
+- Updated Groundwork packages (`@timmo001/groundwork-*` and `@timmo001/docs-kit`) from `0.79.0` to `0.82.0`, and synced Groundwork's `android-shell` to `0.82.0`.
+- Updated OpenTUI and Astro `7.5.2` (docs), and marked Plannotator `v0.29.37` as reviewed.
 
-**Full Changelog**: https://github.com/timmo001/upkeep/compare/0.80.1...0.81.0
+**Full Changelog**: https://github.com/timmo001/upkeep/compare/0.81.0...0.82.0
