@@ -1,6 +1,6 @@
 ---
 name: Upkeep
-version: 0.80.1
+version: 0.81.0
 slug: upkeep
 description: Keep your repositories and their consumers up to date
 url: https://github.com/timmo001/upkeep
@@ -36,6 +36,7 @@ options:
   keep_runs: 20
 schema:
   server_admin_token: password?
+  public_url: url?
   heals_per_day: int(0,)
   keep_days: int(1,)
   keep_runs: int(0,)
