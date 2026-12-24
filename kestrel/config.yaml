@@ -2,7 +2,7 @@
 name: Kestrel
 # The one version Kestrel's server and clients share. It stays 0.0.0 here:
 # timmo001/home-assistant-apps sets the release's tag when it copies the app
-version: 0.7.64
+version: 0.7.65
 slug: kestrel
 description: Your cameras, recordings and events in one place
 url: https://github.com/timmo001/kestrel
@@ -32,6 +32,8 @@ timeout: 30
 # hold every recording, so Home Assistant's backups of the app leave them out
 backup_exclude:
   - state/backups/*
+  # The pictures kept for search, which age out in 30 days anyway
+  - state/search/*
 # Recordings go in Home Assistant's media folder, so they show in its media
 # browser and stay out of the app's backups
 map:
